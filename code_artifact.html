@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מפתחות האור של בית המקדש - חדר בריחה לחנוכה</title>
+    <!-- טעינת Tailwind CSS לעיצוב רספונסיבי ומודרני -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- טעינת גופן Rubik לעברית ברורה ומרשימה -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* הגדרות בסיס ואווירת חג ומתח */
+        body {
+            font-family: 'Rubik', sans-serif;
+            background-color: #090d16;
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* הבהוב להבות נרות וחנוכייה */
+        @keyframes flicker {
+            0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.95; }
+            25% { transform: scaleY(1.08) scaleX(0.95); opacity: 1; }
+            50% { transform: scaleY(0.93) scaleX(1.04); opacity: 0.85; }
+            75% { transform: scaleY(1.05) scaleX(0.97); opacity: 1; }
+        }
+
+        .flame-anim {
+            transform-origin: bottom center;
+            animation: flicker 1.8s infinite ease-in-out;
+        }
+
+        /* ריחוף עדין לסביבונים וסמלים ברקע */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+
+        .float-anim {
+            animation: floatSlow 4s infinite ease-in-out;
+        }
+
+        /* רעידה לתשובה או קוד שגוי */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .shake-anim {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* כניסה חלקה של מסכים */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        /* הילה זהובה חגיגית */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(251, 191, 36, 0.35); }
+            50% { box-shadow: 0 0 32px rgba(251, 191, 36, 0.78); }
+        }
+
+        .glow-gold {
+            animation: pulseGlow 2.5s infinite ease-in-out;
+        }
+
+        /* קונפטי חגיגי למסך הניצחון */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 18px;
+            top: -20px;
+            z-index: 60;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            to {
+                transform: translateY(110vh) rotate(720deg);
+            }
+        }
+
+        /* אזור לחיצה רחב ונוח בסצנת החיפוש */
+        .search-target-group {
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative bg-slate-950 text-slate-100">
+
+    <!-- שכבת רקע דינמית לכל שלב (SVG מובנה) -->
+    <div id="stage-bg-layer" class="fixed inset-0 z-0 pointer-events-none overflow-hidden transition-opacity duration-700"></div>
+
+    <!-- סרגל עליון קבוע (HUD) -->
+    <header id="game-hud" class="hidden sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-amber-500/30 px-3 py-2.5 sm:px-6 shadow-lg">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- כותרת ומד שלבים -->
+            <div class="flex items-center gap-3">
+                <span class="text-2xl" aria-hidden="true">🕎</span>
+                <div>
+                    <div class="text-xs text-amber-400 font-bold tracking-wide">מפתחות האור של בית המקדש</div>
+                    <div id="hud-stage-label" class="text-sm sm:text-base font-extrabold text-white">שלב 1 מתוך 5</div>
+                </div>
+            </div>
+
+            <!-- נקודות התקדמות -->
+            <div class="flex items-center gap-1.5 sm:gap-2" id="hud-progress-dots">
+                <span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-amber-400 transition-all"></span>
+                <span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-700 transition-all"></span>
+                <span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-700 transition-all"></span>
+                <span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-700 transition-all"></span>
+                <span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-700 transition-all"></span>
+            </div>
+
+            <!-- כלי עזר: טיימר, רמז והשתקה -->
+            <div class="flex items-center gap-2">
+                <!-- טיימר -->
+                <div class="bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl flex items-center gap-1.5 font-mono text-sm sm:text-base text-amber-300 font-bold">
+                    <span>⏱️</span>
+                    <span id="hud-timer">00:00</span>
+                </div>
+
+                <!-- כפתור רמז -->
+                <button type="button" id="hint-btn" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/50 px-3 py-1.5 rounded-xl text-sm font-bold transition active:scale-95 flex items-center gap-1 cursor-pointer">
+                    <span>💡</span>
+                    <span class="hidden sm:inline">רמז</span>
+                </button>
+
+                <!-- כפתור סאונד -->
+                <button type="button" id="hud-mute-btn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 p-2 rounded-xl transition active:scale-95 cursor-pointer" title="הפעל / השתק צלילים ומוזיקה">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- אזור הודעות קופצות (Toast) במקום alert -->
+    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- חלונית רמז (Modal) -->
+    <div id="hint-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-amber-500/60 rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in text-center">
+            <div class="text-4xl mb-2">📜</div>
+            <h3 class="text-xl font-black text-amber-400 mb-2">רמז ממגילת המכבים</h3>
+            <p id="hint-modal-text" class="text-slate-200 text-base leading-relaxed mb-6"></p>
+            <button type="button" id="close-hint-btn" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-base transition active:scale-95 cursor-pointer">
+                הבנתי, חזרה למשימה!
+            </button>
+        </div>
+    </div>
+
+    <!-- תוכן המשחק המרכזי -->
+    <main id="app-container" class="relative z-10 flex-1 flex items-center justify-center p-4 sm:p-6">
+        <!-- מרונדר דינמית על ידי JavaScript -->
+    </main>
+
+    <!-- כותרת תחתונה -->
+    <footer class="relative z-10 text-center py-3 text-xs text-slate-400/80">
+        מפתחות האור של בית המקדש • חדר בריחה לחנוכה ✨
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            /* ==========================================================================
+               1. מערכת שמע, אפקטים אינטראקטיביים ומוזיקת רקע מותחת (Web Audio API)
+               ========================================================================== */
+            const SoundFX = {
+                ctx: null,
+                muted: false,
+                bgmTimer: null,
+                bgmStep: 0,
+                isBgmRunning: false,
+
+                init() {
+                    try {
+                        if (!this.ctx) {
+                            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                            if (AudioCtx) {
+                                this.ctx = new AudioCtx();
+                            }
+                        }
+                        if (this.ctx && this.ctx.state === 'suspended') {
+                            this.ctx.resume();
+                        }
+                    } catch (err) {
+                        // התעלמות בטוחה אם הדפדפן חוסם שמע עד לאינטראקציה
+                    }
+                },
+
+                playTone(freq, type, duration, delay = 0, volume = 0.12) {
+                    if (this.muted) return;
+                    try {
+                        this.init();
+                        if (!this.ctx) return;
+
+                        const now = this.ctx.currentTime + delay;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+
+                        osc.type = type;
+                        osc.frequency.setValueAtTime(freq, now);
+
+                        gain.gain.setValueAtTime(volume, now);
+                        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+
+                        osc.start(now);
+                        osc.stop(now + duration);
+                    } catch (err) {
+                        // מניעת קריסת משחק בשל שגיאת אודיו
+                    }
+                },
+
+                // מוזיקת רקע מותחת בסגנון חדר בריחה (פעימת באס, הרמוניה ותקתוק שעון)
+                startBGM() {
+                    if (this.isBgmRunning) return;
+                    this.isBgmRunning = true;
+                    this.bgmStep = 0;
+
+                    const bassNotes = [110.00, 110.00, 130.81, 123.47, 110.00, 110.00, 146.83, 130.81];
+                    const mysteryNotes = [440.00, 523.25, 659.25, 587.33, 493.88, 523.25, 659.25, 783.99];
+
+                    this.bgmTimer = setInterval(() => {
+                        if (this.muted || !this.isBgmRunning) return;
+                        const idx = this.bgmStep % 8;
+
+                        // דופק באס מותח
+                        this.playTone(bassNotes[idx], 'sine', 0.36, 0, 0.05);
+
+                        // תו אווירה מסתורי
+                        if (idx % 2 === 0) {
+                            this.playTone(mysteryNotes[idx], 'triangle', 0.24, 0.04, 0.024);
+                        }
+
+                        // תקתוק שעון עדין
+                        this.playTone(980, 'sine', 0.02, 0, 0.012);
+
+                        this.bgmStep++;
+                    }, 460);
+                },
+
+                stopBGM() {
+                    this.isBgmRunning = false;
+                    if (this.bgmTimer) {
+                        clearInterval(this.bgmTimer);
+                        this.bgmTimer = null;
+                    }
+                },
+
+                click() {
+                    this.playTone(540, 'sine', 0.07, 0, 0.1);
+                },
+
+                hover() {
+                    this.playTone(760, 'sine', 0.025, 0, 0.025);
+                },
+
+                typeTick() {
+                    this.playTone(640, 'triangle', 0.035, 0, 0.045);
+                },
+
+                drop() {
+                    this.playTone(340, 'triangle', 0.09, 0, 0.13);
+                    this.playTone(480, 'sine', 0.11, 0.05, 0.11);
+                },
+
+                // אפקט מציאת סמל ייחודי וברור בשלב 4
+                foundSymbol() {
+                    this.playTone(587.33, 'triangle', 0.11, 0, 0.15);
+                    this.playTone(880.00, 'sine', 0.18, 0.07, 0.16);
+                },
+
+                dial() {
+                    this.playTone(290, 'square', 0.04, 0, 0.06);
+                    this.playTone(430, 'sine', 0.05, 0.02, 0.07);
+                },
+
+                error() {
+                    this.playTone(200, 'sawtooth', 0.18, 0, 0.14);
+                    this.playTone(165, 'sawtooth', 0.24, 0.12, 0.14);
+                },
+
+                stageClear() {
+                    const fanfare = [523.25, 659.25, 783.99, 1046.50];
+                    fanfare.forEach((freq, i) => {
+                        this.playTone(freq, 'triangle', 0.24, i * 0.1, 0.18);
+                    });
+                },
+
+                victory() {
+                    this.stopBGM();
+                    // מנגינת "מעוז צור" חגיגית
+                    const maozTzur = [
+                        { f: 392.00, d: 0.22, t: 0.0 },
+                        { f: 261.63, d: 0.22, t: 0.25 },
+                        { f: 329.63, d: 0.22, t: 0.5 },
+                        { f: 392.00, d: 0.22, t: 0.75 },
+                        { f: 440.00, d: 0.22, t: 1.0 },
+                        { f: 392.00, d: 0.45, t: 1.25 }
+                    ];
+                    maozTzur.forEach(n => this.playTone(n.f, 'triangle', n.d, n.t, 0.2));
+                }
+            };
+
+            function toggleMuteAll() {
+                SoundFX.muted = !SoundFX.muted;
+                const icon = SoundFX.muted ? '🔇' : '🔊';
+                const hudBtn = document.getElementById('hud-mute-btn');
+                const startBtn = document.getElementById('start-mute-btn');
+                if (hudBtn) hudBtn.textContent = icon;
+                if (startBtn) startBtn.textContent = SoundFX.muted ? '🔇 צליל מושתק' : '🔊 צליל פעיל';
+
+                if (!SoundFX.muted) {
+                    SoundFX.init();
+                    SoundFX.click();
+                    if (GameState.currentStage >= 1 && GameState.currentStage <= 5 && !SoundFX.isBgmRunning) {
+                        SoundFX.startBGM();
+                    }
+                }
+            }
+
+            /* ==========================================================================
+               2. מצב המשחק המרכזי (GameState) ונתוני השלבים
+               ========================================================================== */
+            const GameState = {
+                currentStage: 0, // 0 = מסך פתיחה, 1..5 = שלבים, 6 = ניצחון
+                elapsedSeconds: 0,
+                timerInterval: null,
+                hintsUsed: 0,
+
+                // שלב 1: שאלות אמריקאיות
+                stage1: {
+                    currentQ: 0,
+                    questions: [
+                        {
+                            q: "אילו גזירות קשות הטיל המלך היווני אנטיוכוס הרביעי על היהודים?",
+                            options: [
+                                "איסור על אכילת סופגניות ולביבות",
+                                "איסור על שמירת שבת, ברית מילה ולימוד תורה",
+                                "חיוב לעלות לירושלים שלוש פעמים בשנה",
+                                "איסור על הדלקת נרות בלילה"
+                            ],
+                            correct: 1
+                        },
+                        {
+                            q: "היכן החל מרד החשמונאים בהנהגת מתתיהו הכהן וחמשת בניו?",
+                            options: [
+                                "בעיר יפו",
+                                "במצדה",
+                                "בעיר מודיעין",
+                                "בגליל העליון"
+                            ],
+                            correct: 2
+                        },
+                        {
+                            q: "מה היה הנס הגדול שאירע לאחר שחרור בית המקדש וטיהורו?",
+                            options: [
+                                "מצאו פך שמן קטן שהספיק ליום אחד, והוא דלק שמונה ימים",
+                                "המנורה נדלקה מעצמה ללא שמן כלל",
+                                "ירד גשם של מטבעות זהב מהשמיים",
+                                "החומות של ירושלים נבנו מחדש בלילה אחד"
+                            ],
+                            correct: 0
+                        }
+                    ]
+                },
+
+                // שלב 2: גרירה והנחה (וגם לחיצה לבחירה והצבה למובייל)
+                stage2: {
+                    selectedCardId: null,
+                    placements: {},
+                    cards: [
+                        { id: "c1", label: "פך השמן הטהור", icon: "🏺" },
+                        { id: "c2", label: "נ.ג.ה.ש", icon: "🎡" },
+                        { id: "c3", label: "מתתיהו ובניו", icon: "🛡️" },
+                        { id: "c4", label: "שמונה ימי אור", icon: "🕎" }
+                    ],
+                    slots: [
+                        { id: "s1", expectedCardId: "c1", desc: "נמצא חתום בחותמו של הכהן הגדול בהיכל" },
+                        { id: "s2", expectedCardId: "c2", desc: "ראשי תיבות שעל הסביבון: נס גדול היה שם" },
+                        { id: "s3", expectedCardId: "c3", desc: "משפחת הכוהנים שהנהיגה את מרד המכבים" },
+                        { id: "s4", expectedCardId: "c4", desc: "משך הזמן שבו בערה המנורה עד שהכינו שמן חדש" }
+                    ]
+                },
+
+                // שלב 3: צופן הגימטריה (שומר ערכים שהוקלדו)
+                stage3: {
+                    words: [
+                        { id: "w1", word: "מכבי", breakdown: "מ (40) + כ (20) + ב (2) + י (10)", answer: 72, userValue: "" },
+                        { id: "w2", word: "שמן", breakdown: "ש (300) + מ (40) + נ (50)", answer: 390, userValue: "" },
+                        { id: "w3", word: "אור", breakdown: "א (1) + ו (6) + ר (200)", answer: 207, userValue: "" }
+                    ],
+                    showChart: false,
+                    isTransitioning: false
+                },
+
+                // שלב 4: מציאת 5 סמלי חנוכה המתחבאים בסצנת ההיכל
+                stage4: {
+                    foundIds: [],
+                    highlightHint: false,
+                    items: [
+                        { id: "item-jug", name: "כד שמן", icon: "🏺" },
+                        { id: "item-dreidel", name: "סביבון", icon: "🎡" },
+                        { id: "item-menorah", name: "חנוכייה", icon: "🕎" },
+                        { id: "item-shield", name: "מגן דוד", icon: "✡️" },
+                        { id: "item-donut", name: "סופגנייה", icon: "🍩" }
+                    ]
+                },
+
+                // שלב 5: כספת 4 ספרות
+                stage5: {
+                    dialValues: [0, 0, 0, 0],
+                    targetCode: [8, 5, 7, 4],
+                    clues: [
+                        { digitIndex: 0, label: "ספרה 1", question: "מספר ימי חג החנוכה" },
+                        { digitIndex: 1, label: "ספרה 2", question: "מספר בניו של מתתיהו הכהן" },
+                        { digitIndex: 2, label: "ספרה 3", question: "מספר קני המנורה בבית המקדש" },
+                        { digitIndex: 3, label: "ספרה 4", question: "מספר האותיות שעל הסביבון" }
+                    ]
+                }
+            };
+
+            const StageHints = {
+                1: "חשבו על סיפור המרד: אנטיוכוס אסר לקיים מצוות (שבת, מילה ותורה), מתתיהו גר במודיעין, ופך השמן הקטן דלק 8 ימים!",
+                2: "חברו כל סמל להגדרה שמתאימה לו: נ.ג.ה.ש = נס גדול היה שם, פך השמן = חתום בחותם הכהן הגדול. אפשר לגרור או ללחוץ על כרטיס ואז על המשבצת.",
+                3: "פתחו את 'טבלת הגימטריה' שלמעלה! חשבו: מכבי = 40+20+2+10 = 72 | שמן = 300+40+50 = 390 | אור = 1+6+200 = 207.",
+                4: "לחצו לחיצה בודדת על כל אחד מ-5 הסמלים בסצנת החצר (כד שמן, סביבון, חנוכייה, מגן דוד וסופגנייה). אפשר גם ללחוץ על 'האר אזורי חיפוש'.",
+                5: "הקוד הוא 8-5-7-4: 8 ימי חנוכה, 5 בנים למתתיהו (יוחנן, שמעון, יהודה, אלעזר ויונתן), 7 קנים במנורת המקדש, ו-4 אותיות בסביבון (נ, ג, ה, ש)."
+            };
+
+            /* ==========================================================================
+               3. רקעי SVG מאוירים לכל שלב בנושא חנוכה
+               ========================================================================== */
+            function renderBackgroundSVG(stage) {
+                const bgLayer = document.getElementById('stage-bg-layer');
+                if (!bgLayer) return;
+
+                if (stage === 0 || stage === 6) {
+                    bgLayer.innerHTML = `
+                        <svg class="w-full h-full object-cover opacity-35" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+                            <defs>
+                                <radialGradient id="goldGlow" cx="50%" cy="45%" r="50%">
+                                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.45"/>
+                                    <stop offset="100%" stop-color="#090d16" stop-opacity="0"/>
+                                </radialGradient>
+                            </defs>
+                            <rect width="1200" height="800" fill="url(#goldGlow)"/>
+                            <circle cx="180" cy="140" r="3" fill="#fde68a"/>
+                            <circle cx="350" cy="90" r="2" fill="#fde68a"/>
+                            <circle cx="880" cy="120" r="3.5" fill="#fde68a"/>
+                            <circle cx="1040" cy="210" r="2.5" fill="#fde68a"/>
+                            <circle cx="240" cy="620" r="2" fill="#fde68a"/>
+                            <circle cx="960" cy="640" r="3" fill="#fde68a"/>
+                            <g transform="translate(600, 460)" stroke="#f59e0b" stroke-width="6" fill="none" opacity="0.55">
+                                <line x1="0" y1="-160" x2="0" y2="140"/>
+                                <path d="M-70,140 L70,140 M-45,120 L45,120"/>
+                                <path d="M-150,-160 C-150,-30 150,-30 150,-160"/>
+                                <path d="M-105,-160 C-105,-65 105,-65 105,-160"/>
+                                <path d="M-60,-160 C-60,-100 60,-100 60,-160"/>
+                                <circle cx="-150" cy="-178" r="7" fill="#fbbf24" class="flame-anim"/>
+                                <circle cx="-105" cy="-178" r="7" fill="#fbbf24" class="flame-anim"/>
+                                <circle cx="-60" cy="-178" r="7" fill="#fbbf24" class="flame-anim"/>
+                                <circle cx="0" cy="-178" r="8" fill="#fbbf24" class="flame-anim"/>
+                                <circle cx="60" cy="-178" r="7" fill="#fbbf24" class="flame-anim"/>
+                                <circle cx="105" cy="-178" r="7" fill="#fbbf24" class="flame-anim"/>
+                                <circle cx="150" cy="-178" r="7" fill="#fbbf24" class="flame-anim"/>
+                            </g>
+                        </svg>
+                    `;
+                } else if (stage === 1) {
+                    bgLayer.innerHTML = `
+                        <svg class="w-full h-full object-cover opacity-30" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+                            <rect width="1200" height="800" fill="#0b1120"/>
+                            <g stroke="#d97706" stroke-width="4" fill="none">
+                                <path d="M100,800 L100,320 A160,160 0 0,1 420,320 L420,800"/>
+                                <path d="M440,800 L440,280 A160,160 0 0,1 760,280 L760,800"/>
+                                <path d="M780,800 L780,320 A160,160 0 0,1 1100,320 L1100,800"/>
+                            </g>
+                            <circle cx="600" cy="360" r="220" fill="#f59e0b" opacity="0.12"/>
+                        </svg>
+                    `;
+                } else if (stage === 2) {
+                    bgLayer.innerHTML = `
+                        <svg class="w-full h-full object-cover opacity-30" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+                            <rect width="1200" height="800" fill="#091526"/>
+                            <g transform="translate(200, 260) rotate(-14)" class="float-anim" stroke="#38bdf8" stroke-width="4" fill="#0284c7" fill-opacity="0.2">
+                                <rect x="-12" y="-75" width="24" height="35" rx="4"/>
+                                <rect x="-55" y="-40" width="110" height="90" rx="12"/>
+                                <polygon points="-55,50 55,50 0,115"/>
+                                <text x="0" y="18" text-anchor="middle" fill="#bae6fd" font-size="38" font-weight="bold" stroke="none">נ</text>
+                            </g>
+                            <g transform="translate(1000, 500) rotate(16)" class="float-anim" stroke="#fbbf24" stroke-width="4" fill="#d97706" fill-opacity="0.2">
+                                <rect x="-12" y="-75" width="24" height="35" rx="4"/>
+                                <rect x="-55" y="-40" width="110" height="90" rx="12"/>
+                                <polygon points="-55,50 55,50 0,115"/>
+                                <text x="0" y="18" text-anchor="middle" fill="#fde68a" font-size="38" font-weight="bold" stroke="none">ג</text>
+                            </g>
+                        </svg>
+                    `;
+                } else if (stage === 3) {
+                    bgLayer.innerHTML = `
+                        <svg class="w-full h-full object-cover opacity-30" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+                            <rect width="1200" height="800" fill="#120e1c"/>
+                            <g transform="translate(600, 420)" stroke="#fbbf24" stroke-width="5" fill="none">
+                                <line x1="0" y1="-150" x2="0" y2="150"/>
+                                <path d="M-160,-150 C-160,-20 160,-20 160,-150"/>
+                                <path d="M-110,-150 C-110,-55 110,-55 110,-150"/>
+                                <path d="M-60,-150 C-60,-90 60,-90 60,-150"/>
+                                <polygon points="-70,150 70,150 45,125 -45,125" fill="#fbbf24" fill-opacity="0.25"/>
+                            </g>
+                            <path d="M120,650 Q180,450 240,280" stroke="#34d399" stroke-width="4" fill="none" opacity="0.5"/>
+                            <path d="M1080,650 Q1020,450 960,280" stroke="#34d399" stroke-width="4" fill="none" opacity="0.5"/>
+                        </svg>
+                    `;
+                } else if (stage === 4) {
+                    bgLayer.innerHTML = `
+                        <svg class="w-full h-full object-cover opacity-25" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+                            <rect width="1200" height="800" fill="#0d1322"/>
+                            <g fill="#f59e0b" opacity="0.25">
+                                <rect x="140" y="120" width="50" height="580"/>
+                                <rect x="1010" y="120" width="50" height="580"/>
+                                <rect x="100" y="90" width="1000" height="35"/>
+                            </g>
+                        </svg>
+                    `;
+                } else if (stage === 5) {
+                    bgLayer.innerHTML = `
+                        <svg class="w-full h-full object-cover opacity-30" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+                            <rect width="1200" height="800" fill="#090d16"/>
+                            <circle cx="600" cy="400" r="290" stroke="#f59e0b" stroke-width="6" stroke-dasharray="22 14" fill="none"/>
+                            <circle cx="600" cy="400" r="230" stroke="#fbbf24" stroke-width="3" fill="none"/>
+                            <g transform="translate(180, 500)">
+                                <rect x="-14" y="0" width="28" height="120" rx="6" fill="#fef3c7"/>
+                                <ellipse cx="0" cy="-18" rx="9" ry="18" fill="#f59e0b" class="flame-anim"/>
+                            </g>
+                            <g transform="translate(1020, 500)">
+                                <rect x="-14" y="0" width="28" height="120" rx="6" fill="#fef3c7"/>
+                                <ellipse cx="0" cy="-18" rx="9" ry="18" fill="#f59e0b" class="flame-anim"/>
+                            </g>
+                        </svg>
+                    `;
+                }
+            }
+
+            /* ==========================================================================
+               4. כלי עזר לממשק (הודעות Toast, טיימר, HUD וניווט בין שלבים)
+               ========================================================================== */
+            function showToast(message, type = 'info') {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+
+                const colors = {
+                    success: 'bg-emerald-900/95 border-emerald-400 text-emerald-100',
+                    error: 'bg-rose-900/95 border-rose-400 text-rose-100',
+                    info: 'bg-slate-800/95 border-amber-400 text-amber-100'
+                };
+                const icons = { success: '✨', error: '⚠️', info: '💡' };
+
+                const toast = document.createElement('div');
+                toast.className = `${colors[type] || colors.info} border-2 px-4 py-3 rounded-2xl shadow-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 text-center fade-in`;
+                toast.innerHTML = `<span>${icons[type] || '💡'}</span><span>${message}</span>`;
+
+                container.innerHTML = '';
+                container.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.3s ease';
+                    setTimeout(() => toast.remove(), 300);
+                }, 2800);
+            }
+
+            function formatTime(sec) {
+                const m = String(Math.floor(sec / 60)).padStart(2, '0');
+                const s = String(sec % 60).padStart(2, '0');
+                return `${m}:${s}`;
+            }
+
+            function startTimer() {
+                stopTimer();
+                GameState.timerInterval = setInterval(() => {
+                    GameState.elapsedSeconds++;
+                    const timerEl = document.getElementById('hud-timer');
+                    if (timerEl) {
+                        timerEl.textContent = formatTime(GameState.elapsedSeconds);
+                    }
+                }, 1000);
+            }
+
+            function stopTimer() {
+                if (GameState.timerInterval) {
+                    clearInterval(GameState.timerInterval);
+                    GameState.timerInterval = null;
+                }
+            }
+
+            function updateHUD(stage) {
+                const hud = document.getElementById('game-hud');
+                if (!hud) return;
+
+                if (stage >= 1 && stage <= 5) {
+                    hud.classList.remove('hidden');
+                    const label = document.getElementById('hud-stage-label');
+                    if (label) label.textContent = `שלב ${stage} מתוך 5`;
+
+                    const dots = document.getElementById('hud-progress-dots')?.children;
+                    if (dots) {
+                        for (let i = 0; i < dots.length; i++) {
+                            if (i + 1 < stage) {
+                                dots[i].className = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-emerald-400 transition-all';
+                            } else if (i + 1 === stage) {
+                                dots[i].className = 'w-4 h-4 rounded-full bg-amber-400 ring-4 ring-amber-400/30 transition-all';
+                            } else {
+                                dots[i].className = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-700 transition-all';
+                            }
+                        }
+                    }
+                } else {
+                    hud.classList.add('hidden');
+                }
+            }
+
+            function goToStage(stageNum) {
+                GameState.currentStage = stageNum;
+                updateHUD(stageNum);
+                renderBackgroundSVG(stageNum);
+
+                const app = document.getElementById('app-container');
+                if (!app) return;
+
+                switch (stageNum) {
+                    case 0: renderStartScreen(app); break;
+                    case 1: renderStage1(app); break;
+                    case 2: renderStage2(app); break;
+                    case 3: renderStage3(app); break;
+                    case 4: renderStage4(app); break;
+                    case 5: renderStage5(app); break;
+                    case 6: renderVictoryScreen(app); break;
+                }
+            }
+
+            function startNewGame() {
+                SoundFX.init();
+                SoundFX.stageClear();
+                SoundFX.startBGM();
+
+                GameState.elapsedSeconds = 0;
+                GameState.hintsUsed = 0;
+                GameState.stage1.currentQ = 0;
+                GameState.stage2.selectedCardId = null;
+                GameState.stage2.placements = {};
+                GameState.stage3.words.forEach(w => w.userValue = "");
+                GameState.stage3.showChart = false;
+                GameState.stage3.isTransitioning = false;
+                GameState.stage4.foundIds = [];
+                GameState.stage4.highlightHint = false;
+                GameState.stage5.dialValues = [0, 0, 0, 0];
+
+                const timerEl = document.getElementById('hud-timer');
+                if (timerEl) timerEl.textContent = "00:00";
+
+                startTimer();
+                goToStage(1);
+            }
+
+            /* ==========================================================================
+               5. מסך פתיחה (Stage 0)
+               ========================================================================== */
+            function renderStartScreen(container) {
+                container.innerHTML = `
+                    <div class="max-w-2xl w-full bg-slate-900/90 backdrop-blur-md border-2 border-amber-500/40 rounded-3xl p-6 sm:p-10 shadow-2xl text-center fade-in">
+                        <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-5xl mb-4 glow-gold">
+                            🕎
+                        </div>
+                        <div class="text-amber-400 font-bold tracking-wider text-sm mb-1">חדר בריחה דיגיטלי לחג האורים</div>
+                        <h1 class="text-3xl sm:text-5xl font-black text-white mb-4 leading-tight">
+                            מפתחות האור של בית המקדש
+                        </h1>
+                        <p class="text-slate-300 text-base sm:text-lg leading-relaxed mb-6">
+                            שנת 164 לפני הספירה. החשמונאים שחררו את בית המקדש בירושלים, אך כעת עליכם לפצח 5 חידות עתיקות כדי לפתוח את כספת ההיכל הסודית ולהדליק מחדש את מנורת הזהב!
+                        </p>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs text-amber-200/90 bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800 mb-7">
+                            <div class="p-1.5 rounded-xl bg-slate-900">1. חידת המרד</div>
+                            <div class="p-1.5 rounded-xl bg-slate-900">2. מפת הסמלים</div>
+                            <div class="p-1.5 rounded-xl bg-slate-900">3. צופן גימטריה</div>
+                            <div class="p-1.5 rounded-xl bg-slate-900">4. חיפוש בהיכל</div>
+                            <div class="p-1.5 rounded-xl bg-slate-900 col-span-2 sm:col-span-1">5. כספת האוצר</div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                            <button type="button" id="start-game-btn"
+                                class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-lg sm:text-xl shadow-lg shadow-amber-500/25 transition transform active:scale-95 cursor-pointer">
+                                🔥 היכנסו לחדר הבריחה
+                            </button>
+                            <button type="button" id="start-mute-btn"
+                                class="w-full sm:w-auto px-5 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-base transition active:scale-95 cursor-pointer">
+                                ${SoundFX.muted ? '🔇 צליל מושתק' : '🔊 צליל פעיל'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('start-game-btn').addEventListener('click', startNewGame);
+                document.getElementById('start-mute-btn').addEventListener('click', toggleMuteAll);
+            }
+
+            /* ==========================================================================
+               6. שלב 1: שאלות אמריקאיות
+               ========================================================================== */
+            function renderStage1(container) {
+                const s1 = GameState.stage1;
+                const qObj = s1.questions[s1.currentQ];
+
+                container.innerHTML = `
+                    <div class="max-w-2xl w-full bg-slate-900/90 backdrop-blur-md border-2 border-amber-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl fade-in">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-500/30">
+                                שלב 1 • חידת המרד והאור
+                            </span>
+                            <span class="text-sm font-bold text-slate-400">
+                                שאלה ${s1.currentQ + 1} מתוך ${s1.questions.length}
+                            </span>
+                        </div>
+
+                        <h2 class="text-xl sm:text-2xl font-black text-white mb-6 leading-snug">
+                            ${qObj.q}
+                        </h2>
+
+                        <div class="grid grid-cols-1 gap-3.5" id="s1-options">
+                            ${qObj.options.map((opt, idx) => `
+                                <button type="button" data-idx="${idx}"
+                                    class="s1-opt-btn p-4 rounded-2xl bg-slate-800/90 hover:bg-amber-500/20 border-2 border-slate-700 hover:border-amber-400 text-right font-bold text-base sm:text-lg text-white transition-all flex items-center gap-3 active:scale-98 cursor-pointer">
+                                    <span class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center font-black shrink-0">
+                                        ${['א', 'ב', 'ג', 'ד'][idx]}
+                                    </span>
+                                    <span>${opt}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+                container.querySelectorAll('.s1-opt-btn').forEach(btn => {
+                    btn.addEventListener('mouseenter', () => SoundFX.hover());
+                    btn.addEventListener('click', () => {
+                        const chosen = Number(btn.getAttribute('data-idx'));
+                        if (chosen === qObj.correct) {
+                            btn.classList.remove('border-slate-700', 'bg-slate-800/90');
+                            btn.classList.add('border-emerald-400', 'bg-emerald-900/50');
+                            SoundFX.stageClear();
+
+                            container.querySelectorAll('.s1-opt-btn').forEach(b => b.disabled = true);
+
+                            if (s1.currentQ + 1 < s1.questions.length) {
+                                showToast('תשובה נכונה! ממשיכים לשאלה הבאה...', 'success');
+                                setTimeout(() => {
+                                    s1.currentQ++;
+                                    renderStage1(container);
+                                }, 750);
+                            } else {
+                                showToast('כל הכבוד! פתחתם את שער המכבים!', 'success');
+                                setTimeout(() => goToStage(2), 950);
+                            }
+                        } else {
+                            SoundFX.error();
+                            btn.classList.remove('shake-anim');
+                            void btn.offsetWidth;
+                            btn.classList.add('border-rose-500', 'bg-rose-950/50', 'shake-anim');
+                            showToast('תשובה שגויה, נסו שוב!', 'error');
+                        }
+                    });
+                });
+            }
+
+            /* ==========================================================================
+               7. שלב 2: גרירה והנחה + לחיצה להצבה
+               ========================================================================== */
+            function renderStage2(container) {
+                const s2 = GameState.stage2;
+                const placedCardIds = Object.values(s2.placements);
+                const availableCards = s2.cards.filter(c => !placedCardIds.includes(c.id));
+
+                container.innerHTML = `
+                    <div class="max-w-3xl w-full bg-slate-900/90 backdrop-blur-md border-2 border-amber-500/40 rounded-3xl p-5 sm:p-8 shadow-2xl fade-in">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-bold border border-sky-500/30">
+                                שלב 2 • מפת הסמלים והגבורה
+                            </span>
+                            <span class="text-xs sm:text-sm text-amber-300 font-bold">
+                                גררו כרטיס למשבצת המתאימה (או לחצו על כרטיס ואז על משבצת)
+                            </span>
+                        </div>
+
+                        <h2 class="text-xl sm:text-2xl font-black text-white mb-5">
+                            התאימו כל סמל מסיפור החנוכה לתיאור הנכון שלו:
+                        </h2>
+
+                        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 mb-6 min-h-[84px] flex flex-wrap items-center justify-center gap-3">
+                            ${availableCards.length === 0
+                                ? `<span class="text-emerald-400 font-bold text-sm">כל הכרטיסיות שובצו! לחצו על "בדוק התאמות"</span>`
+                                : availableCards.map(card => {
+                                    const isSelected = s2.selectedCardId === card.id;
+                                    return `
+                                        <div draggable="true" data-card-id="${card.id}"
+                                            class="s2-card px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base flex items-center gap-2 cursor-grab active:cursor-grabbing transition select-none
+                                            ${isSelected
+                                                ? 'bg-amber-400 text-slate-950 ring-4 ring-amber-400/40 scale-105'
+                                                : 'bg-slate-800 hover:bg-slate-700 text-white border-2 border-amber-500/50'}">
+                                            <span class="text-xl">${card.icon}</span>
+                                            <span>${card.label}</span>
+                                        </div>
+                                    `;
+                                }).join('')
+                            }
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                            ${s2.slots.map(slot => {
+                                const assignedId = s2.placements[slot.id];
+                                const assignedCard = s2.cards.find(c => c.id === assignedId);
+                                return `
+                                    <div data-slot-id="${slot.id}"
+                                        class="s2-slot p-4 rounded-2xl border-2 border-dashed transition-all flex flex-col justify-between min-h-[120px] cursor-pointer
+                                        ${assignedCard
+                                            ? 'bg-slate-800/90 border-amber-400'
+                                            : 'bg-slate-950/50 border-slate-600 hover:border-amber-400/70'}">
+                                        <p class="text-slate-200 text-sm sm:text-base font-medium mb-3 leading-snug">
+                                            ${slot.desc}
+                                        </p>
+                                        <div class="mt-auto">
+                                            ${assignedCard
+                                                ? `<div class="flex items-center justify-between bg-amber-500/20 border border-amber-400/50 px-3 py-2 rounded-xl text-amber-200 font-bold">
+                                                        <span>${assignedCard.icon} ${assignedCard.label}</span>
+                                                        <span class="text-xs text-rose-300 underline">הסר ✕</span>
+                                                   </div>`
+                                                : `<div class="text-center py-2 rounded-xl bg-slate-900/80 text-slate-400 text-xs font-bold">
+                                                        ⬇️ הניחו כאן את הכרטיס המתאים
+                                                   </div>`
+                                            }
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <div class="flex justify-center">
+                            <button type="button" id="s2-check-btn"
+                                class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-lg shadow-lg transition transform active:scale-95 cursor-pointer">
+                                ✨ בדוק התאמות
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                container.querySelectorAll('.s2-card').forEach(cardEl => {
+                    const cardId = cardEl.getAttribute('data-card-id');
+                    cardEl.addEventListener('dragstart', (e) => {
+                        e.dataTransfer.setData('text/plain', cardId);
+                        s2.selectedCardId = cardId;
+                    });
+                    cardEl.addEventListener('click', () => {
+                        SoundFX.click();
+                        s2.selectedCardId = (s2.selectedCardId === cardId) ? null : cardId;
+                        renderStage2(container);
+                    });
+                });
+
+                container.querySelectorAll('.s2-slot').forEach(slotEl => {
+                    const slotId = slotEl.getAttribute('data-slot-id');
+
+                    slotEl.addEventListener('dragover', (e) => {
+                        e.preventDefault();
+                        slotEl.classList.add('bg-amber-500/15', 'border-amber-300');
+                    });
+
+                    slotEl.addEventListener('dragleave', () => {
+                        slotEl.classList.remove('bg-amber-500/15', 'border-amber-300');
+                    });
+
+                    slotEl.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        const draggedId = e.dataTransfer.getData('text/plain') || s2.selectedCardId;
+                        if (draggedId) {
+                            placeCardInSlot(draggedId, slotId);
+                        }
+                    });
+
+                    slotEl.addEventListener('click', () => {
+                        if (s2.selectedCardId) {
+                            placeCardInSlot(s2.selectedCardId, slotId);
+                        } else if (s2.placements[slotId]) {
+                            SoundFX.click();
+                            delete s2.placements[slotId];
+                            renderStage2(container);
+                        } else {
+                            showToast('בחרו כרטיסייה מלמעלה או גררו אותה לכאן', 'info');
+                        }
+                    });
+                });
+
+                function placeCardInSlot(cardId, slotId) {
+                    SoundFX.drop();
+                    for (const key of Object.keys(s2.placements)) {
+                        if (s2.placements[key] === cardId) {
+                            delete s2.placements[key];
+                        }
+                    }
+                    s2.placements[slotId] = cardId;
+                    s2.selectedCardId = null;
+                    renderStage2(container);
+                }
+
+                document.getElementById('s2-check-btn').addEventListener('click', () => {
+                    if (Object.keys(s2.placements).length < s2.slots.length) {
+                        SoundFX.error();
+                        showToast('יש לשבץ את כל 4 הכרטיסיות לפני הבדיקה!', 'error');
+                        return;
+                    }
+
+                    let allCorrect = true;
+                    s2.slots.forEach(slot => {
+                        if (s2.placements[slot.id] !== slot.expectedCardId) {
+                            allCorrect = false;
+                            delete s2.placements[slot.id];
+                        }
+                    });
+
+                    if (allCorrect) {
+                        SoundFX.stageClear();
+                        showToast('מדהים! כל הסמלים הותאמו במדויק!', 'success');
+                        setTimeout(() => goToStage(3), 950);
+                    } else {
+                        SoundFX.error();
+                        showToast('חלק מההתאמות אינן נכונות — הכרטיסים השגויים הוחזרו למעלה.', 'error');
+                        renderStage2(container);
+                    }
+                });
+            }
+
+            /* ==========================================================================
+               8. שלב 3: צופן הגימטריה של המקדש
+               ========================================================================== */
+            function renderStage3(container) {
+                const s3 = GameState.stage3;
+                const gematriaLetters = [
+                    ['א', 1], ['ב', 2], ['ג', 3], ['ד', 4], ['ה', 5], ['ו', 6], ['ז', 7], ['ח', 8], ['ט', 9],
+                    ['י', 10], ['כ', 20], ['ל', 30], ['מ', 40], ['נ', 50], ['ס', 60], ['ע', 70], ['פ', 80], ['צ', 90],
+                    ['ק', 100], ['ר', 200], ['ש', 300], ['ת', 400]
+                ];
+
+                container.innerHTML = `
+                    <div class="max-w-3xl w-full bg-slate-900/90 backdrop-blur-md border-2 border-amber-500/40 rounded-3xl p-5 sm:p-8 shadow-2xl fade-in">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-500/30">
+                                שלב 3 • צופן הגימטריה של המקדש
+                            </span>
+                            <button type="button" id="toggle-gematria-btn"
+                                class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-bold transition cursor-pointer">
+                                ${s3.showChart ? '📕 הסתר טבלת גימטריה' : '📖 פתח טבלת גימטריה לעזרה'}
+                            </button>
+                        </div>
+
+                        <h2 class="text-xl sm:text-2xl font-black text-white mb-2">
+                            חשבו את הערך הגימטרי של שלוש מילות המפתח:
+                        </h2>
+                        <p class="text-slate-300 text-sm mb-5">
+                            חברו את ערכי האותיות של כל מילה והזינו את הסכום המדויק כדי לפתוח את שער ההיכל.
+                        </p>
+
+                        ${s3.showChart ? `
+                            <div class="bg-slate-950/90 border border-amber-500/40 rounded-2xl p-3.5 mb-5 grid grid-cols-6 sm:grid-cols-11 gap-1.5 text-center fade-in">
+                                ${gematriaLetters.map(([ltr, val]) => `
+                                    <div class="bg-slate-900 rounded-lg p-1.5 border border-slate-800">
+                                        <div class="text-amber-400 font-black text-base">${ltr}</div>
+                                        <div class="text-slate-300 font-mono text-xs">${val}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                            ${s3.words.map((item, idx) => `
+                                <div class="bg-slate-950/75 p-5 rounded-2xl border-2 border-slate-700 focus-within:border-amber-400 text-center transition">
+                                    <div class="text-xs text-amber-400 font-bold mb-1">מילה ${idx + 1}</div>
+                                    <div class="text-3xl sm:text-4xl font-black text-white mb-4 tracking-wide">${item.word}</div>
+                                    <input type="number" inputmode="numeric" data-word-id="${item.id}" id="gem-input-${item.id}"
+                                        value="${item.userValue}"
+                                        placeholder="הקלידו סכום..."
+                                        class="s3-gem-input w-full px-3 py-3 rounded-xl bg-slate-800 border-2 border-slate-600 focus:border-amber-400 focus:outline-none text-center text-xl font-mono font-bold text-amber-300">
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="flex justify-center">
+                            <button type="button" id="s3-submit-btn"
+                                class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-lg shadow-lg transition transform active:scale-95 cursor-pointer">
+                                🕎 פתח את שער ההיכל
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                container.querySelectorAll('.s3-gem-input').forEach(inp => {
+                    const wId = inp.getAttribute('data-word-id');
+                    inp.addEventListener('input', () => {
+                        SoundFX.typeTick();
+                        const wordObj = s3.words.find(w => w.id === wId);
+                        if (wordObj) wordObj.userValue = inp.value;
+                        inp.classList.remove('border-rose-500', 'shake-anim');
+                    });
+
+                    inp.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            validateStage3();
+                        }
+                    });
+                });
+
+                document.getElementById('toggle-gematria-btn').addEventListener('click', () => {
+                    SoundFX.click();
+                    s3.showChart = !s3.showChart;
+                    renderStage3(container);
+                });
+
+                document.getElementById('s3-submit-btn').addEventListener('click', validateStage3);
+
+                function validateStage3() {
+                    if (s3.isTransitioning) return;
+
+                    let allValid = true;
+                    s3.words.forEach(item => {
+                        const inputEl = document.getElementById(`gem-input-${item.id}`);
+                        const rawStr = inputEl ? inputEl.value.trim() : String(item.userValue).trim();
+                        item.userValue = rawStr;
+                        const numericVal = Number(rawStr);
+
+                        if (rawStr !== "" && numericVal === item.answer) {
+                            if (inputEl) {
+                                inputEl.classList.remove('border-rose-500', 'border-slate-600', 'shake-anim');
+                                inputEl.classList.add('border-emerald-400', 'bg-emerald-950/40');
+                            }
+                        } else {
+                            allValid = false;
+                            if (inputEl) {
+                                inputEl.classList.remove('border-emerald-400', 'bg-emerald-950/40', 'border-slate-600', 'shake-anim');
+                                void inputEl.offsetWidth;
+                                inputEl.classList.add('border-rose-500', 'shake-anim');
+                            }
+                        }
+                    });
+
+                    if (allValid) {
+                        s3.isTransitioning = true;
+                        SoundFX.stageClear();
+                        showToast('פיענחתם את צופן הגימטריה בהצלחה!', 'success');
+                        setTimeout(() => {
+                            s3.isTransitioning = false;
+                            goToStage(4);
+                        }, 950);
+                    } else {
+                        s3.isTransitioning = false;
+                        SoundFX.error();
+                        showToast('אחד או יותר מהערכים שגוי. היעזרו בטבלת הגימטריה ונסו שוב!', 'error');
+                    }
+                }
+            }
+
+            /* ==========================================================================
+               9. שלב 4: מציאת 5 סמלי חנוכה בלחיצה בודדת בסצנת חצר ההיכל
+               ========================================================================== */
+            function renderStage4(container) {
+                const s4 = GameState.stage4;
+                const foundCount = s4.foundIds.length;
+                const totalCount = s4.items.length;
+                const allFound = foundCount >= totalCount;
+
+                // עזר פנימי לרינדור מדבקת וי והדגשה על סמל שנמצא
+                const renderFoundBadge = (id, cx, cy) => {
+                    if (!s4.foundIds.includes(id)) return '';
+                    return `
+                        <g transform="translate(${cx}, ${cy})">
+                            <circle r="30" fill="rgba(16, 185, 129, 0.22)" stroke="#34d399" stroke-width="3.5"/>
+                            <circle cx="20" cy="-20" r="12" fill="#10b981" stroke="#ecfdf5" stroke-width="2"/>
+                            <text x="20" y="-15" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">✓</text>
+                        </g>
+                    `;
+                };
+
+                // עזר להדגשת רמז אופציונלית לסמלים שטרם נמצאו
+                const renderHintHalo = (id, cx, cy) => {
+                    if (!s4.highlightHint || s4.foundIds.includes(id)) return '';
+                    return `<circle cx="${cx}" cy="${cy}" r="31" fill="rgba(56, 189, 248, 0.14)" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+                };
+
+                container.innerHTML = `
+                    <div class="max-w-4xl w-full bg-slate-900/90 backdrop-blur-md border-2 border-amber-500/40 rounded-3xl p-5 sm:p-7 shadow-2xl fade-in">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-500/30">
+                                שלב 4 • חיפוש 5 סמלי חנוכה בחצר ההיכל
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span id="s4-counter-badge" class="px-3.5 py-1 rounded-xl bg-slate-800 border border-amber-400/50 text-amber-300 font-black text-sm">
+                                    נמצאו: ${foundCount} / ${totalCount}
+                                </span>
+                                <button type="button" id="s4-glow-hint-btn"
+                                    class="px-3 py-1 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-xs font-bold transition cursor-pointer">
+                                    🔍 האר אזורי חיפוש
+                                </button>
+                            </div>
+                        </div>
+
+                        <h2 class="text-lg sm:text-2xl font-black text-white mb-3">
+                            לחצו לחיצה בודדת על כל אחד מ-5 הסמלים המתחבאים בסצנה:
+                        </h2>
+
+                        <!-- רשימת הסמלים למעלה עם סימון מיידי -->
+                        <div class="flex flex-wrap gap-2 mb-4" id="s4-checklist">
+                            ${s4.items.map(it => {
+                                const isFound = s4.foundIds.includes(it.id);
+                                return `
+                                    <span data-list-id="${it.id}" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 border transition-all
+                                        ${isFound
+                                            ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200 line-through'
+                                            : 'bg-slate-800 border-slate-700 text-slate-200'}">
+                                        <span>${it.icon}</span>
+                                        <span>${it.name}</span>
+                                        <span>${isFound ? '✓' : ''}</span>
+                                    </span>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- סצנת SVG אינטראקטיבית של חצר ההיכל -->
+                        <div class="relative w-full rounded-2xl overflow-hidden border-2 border-amber-500/40 bg-slate-950 shadow-inner">
+                            <svg id="temple-search-svg" viewBox="0 0 800 420" class="w-full h-auto block select-none">
+                                <defs>
+                                    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#0f172a"/>
+                                        <stop offset="100%" stop-color="#1e293b"/>
+                                    </linearGradient>
+                                    <linearGradient id="stoneGrad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#78716c"/>
+                                        <stop offset="100%" stop-color="#44403c"/>
+                                    </linearGradient>
+                                </defs>
+
+                                <!-- רקע שמיים, ירח והיכל -->
+                                <rect width="800" height="420" fill="url(#skyGrad)"/>
+                                <circle cx="690" cy="65" r="26" fill="#fef08a" opacity="0.85"/>
+                                <circle cx="120" cy="55" r="2" fill="#fff"/>
+                                <circle cx="310" cy="40" r="2.5" fill="#fff"/>
+                                <circle cx="520" cy="70" r="2" fill="#fff"/>
+
+                                <rect x="130" y="95" width="540" height="225" fill="#292524" stroke="#57534e" stroke-width="3"/>
+                                <polygon points="110,95 400,32 690,95" fill="#92400e" stroke="#f59e0b" stroke-width="2"/>
+                                <rect x="165" y="95" width="32" height="225" fill="url(#stoneGrad)"/>
+                                <rect x="275" y="95" width="32" height="225" fill="url(#stoneGrad)"/>
+                                <rect x="495" y="95" width="32" height="225" fill="url(#stoneGrad)"/>
+                                <rect x="605" y="95" width="32" height="225" fill="url(#stoneGrad)"/>
+
+                                <!-- פתח ההיכל, מדרגות, שיחים ואבנים -->
+                                <path d="M350,320 L350,185 A50,50 0 0,1 450,185 L450,320 Z" fill="#090d16" stroke="#d97706" stroke-width="3"/>
+                                <rect x="0" y="320" width="800" height="100" fill="#334155"/>
+                                <rect x="290" y="320" width="220" height="22" fill="#64748b"/>
+                                <rect x="260" y="342" width="280" height="24" fill="#475569"/>
+
+                                <ellipse cx="95" cy="315" rx="58" ry="38" fill="#14532d"/>
+                                <ellipse cx="715" cy="318" rx="62" ry="40" fill="#14532d"/>
+                                <rect x="535" y="282" width="60" height="38" rx="8" fill="#57534e"/>
+
+                                <!-- 1. כד שמן (ליד העמוד השמאלי) עם אזור לחיצה רחב ונוח -->
+                                <g class="search-target-group transition-transform hover:scale-105" data-item-id="item-jug">
+                                    <rect x="200" y="262" width="64" height="64" rx="16" fill="transparent"/>
+                                    ${renderHintHalo('item-jug', 232, 294)}
+                                    <g transform="translate(216, 276)">
+                                        <ellipse cx="16" cy="22" rx="12" ry="14" fill="#d97706" stroke="#fde68a" stroke-width="2"/>
+                                        <rect x="11" y="4" width="10" height="8" rx="2" fill="#b45309"/>
+                                        <path d="M26,10 Q35,16 27,24" stroke="#fde68a" stroke-width="2.5" fill="none"/>
+                                    </g>
+                                    ${renderFoundBadge('item-jug', 232, 294)}
+                                </g>
+
+                                <!-- 2. סביבון (על המדרגות התחתונות) עם אזור לחיצה רחב -->
+                                <g class="search-target-group transition-transform hover:scale-105" data-item-id="item-dreidel">
+                                    <rect x="452" y="314" width="64" height="64" rx="16" fill="transparent"/>
+                                    ${renderHintHalo('item-dreidel', 484, 346)}
+                                    <g transform="translate(468, 326)">
+                                        <rect x="12" y="2" width="8" height="7" rx="1" fill="#38bdf8"/>
+                                        <rect x="4" y="9" width="24" height="17" rx="3" fill="#0284c7" stroke="#bae6fd" stroke-width="1.8"/>
+                                        <polygon points="4,26 28,26 16,38" fill="#38bdf8"/>
+                                    </g>
+                                    ${renderFoundBadge('item-dreidel', 484, 346)}
+                                </g>
+
+                                <!-- 3. חנוכייה (על אבן ההיכל הימנית) עם אזור לחיצה רחב -->
+                                <g class="search-target-group transition-transform hover:scale-105" data-item-id="item-menorah">
+                                    <rect x="532" y="234" width="68" height="64" rx="16" fill="transparent"/>
+                                    ${renderHintHalo('item-menorah', 566, 266)}
+                                    <g transform="translate(546, 248)">
+                                        <line x1="2" y1="22" x2="38" y2="22" stroke="#fbbf24" stroke-width="3.2"/>
+                                        <line x1="20" y1="22" x2="20" y2="33" stroke="#fbbf24" stroke-width="3.2"/>
+                                        <line x1="10" y1="33" x2="30" y2="33" stroke="#fbbf24" stroke-width="3.2"/>
+                                        <line x1="4" y1="12" x2="4" y2="22" stroke="#fde68a" stroke-width="2.2"/>
+                                        <line x1="12" y1="12" x2="12" y2="22" stroke="#fde68a" stroke-width="2.2"/>
+                                        <line x1="20" y1="8" x2="20" y2="22" stroke="#fde68a" stroke-width="2.8"/>
+                                        <line x1="28" y1="12" x2="28" y2="22" stroke="#fde68a" stroke-width="2.2"/>
+                                        <line x1="36" y1="12" x2="36" y2="22" stroke="#fde68a" stroke-width="2.2"/>
+                                        <circle cx="20" cy="4" r="3.5" fill="#fb923c" class="flame-anim"/>
+                                    </g>
+                                    ${renderFoundBadge('item-menorah', 566, 266)}
+                                </g>
+
+                                <!-- 4. מגן דוד (ליד השיח השמאלי) עם אזור לחיצה רחב -->
+                                <g class="search-target-group transition-transform hover:scale-105" data-item-id="item-shield">
+                                    <rect x="96" y="270" width="64" height="64" rx="16" fill="transparent"/>
+                                    ${renderHintHalo('item-shield', 128, 302)}
+                                    <g transform="translate(110, 284)">
+                                        <circle cx="18" cy="18" r="15" fill="#1e3a8a" stroke="#fbbf24" stroke-width="2.2"/>
+                                        <polygon points="18,6 28,24 8,24" fill="none" stroke="#fde047" stroke-width="2"/>
+                                        <polygon points="18,30 28,12 8,12" fill="none" stroke="#fde047" stroke-width="2"/>
+                                    </g>
+                                    ${renderFoundBadge('item-shield', 128, 302)}
+                                </g>
+
+                                <!-- 5. סופגנייה (בחזית הימנית ליד השיח) עם אזור לחיצה רחב -->
+                                <g class="search-target-group transition-transform hover:scale-105" data-item-id="item-donut">
+                                    <rect x="644" y="324" width="64" height="64" rx="16" fill="transparent"/>
+                                    ${renderHintHalo('item-donut', 676, 356)}
+                                    <g transform="translate(658, 338)">
+                                        <ellipse cx="18" cy="18" rx="15" ry="13" fill="#d97706" stroke="#fef3c7" stroke-width="2"/>
+                                        <circle cx="18" cy="15" r="4.5" fill="#e11d48"/>
+                                        <text x="18" y="31" text-anchor="middle" fill="#fffbeb" font-size="9" font-weight="bold"> powdered</text>
+                                    </g>
+                                    ${renderFoundBadge('item-donut', 676, 356)}
+                                </g>
+                            </svg>
+                        </div>
+
+                        <!-- משוב השלמה וכפתור מעבר מפורש ברגע שנמצאו כל 5 הסמלים -->
+                        ${allFound ? `
+                            <div class="mt-5 p-4 rounded-2xl bg-emerald-950/80 border-2 border-emerald-400 flex flex-col sm:flex-row items-center justify-between gap-4 fade-in">
+                                <div class="text-center sm:text-right">
+                                    <div class="text-emerald-300 font-black text-lg">🎉 כל 5 הסמלים נמצאו (5/5)!</div>
+                                    <div class="text-emerald-100/90 text-sm">השלב הושלם בהצלחה. עברו אל כספת האוצר החשמונאית!</div>
+                                </div>
+                                <button type="button" id="s4-next-stage-btn"
+                                    class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-black text-base sm:text-lg shadow-lg transition transform active:scale-95 cursor-pointer shrink-0">
+                                    המשך לשלב 5 (הכספת) ←
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+
+                document.getElementById('s4-glow-hint-btn').addEventListener('click', () => {
+                    SoundFX.click();
+                    s4.highlightHint = !s4.highlightHint;
+                    renderStage4(container);
+                });
+
+                // טיפול בלחיצה בודדת על כל אחד מ-5 הסמלים (תומך ב-click ומגיב מיד בנגיעה ראשונה)
+                container.querySelectorAll('.search-target-group').forEach(el => {
+                    el.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+
+                        const itemId = el.getAttribute('data-item-id');
+                        if (!itemId) return;
+
+                        if (s4.foundIds.includes(itemId)) {
+                            const existingItem = s4.items.find(i => i.id === itemId);
+                            showToast(`כבר מצאתם את: ${existingItem ? existingItem.name : 'הסמל'}`, 'info');
+                            return;
+                        }
+
+                        s4.foundIds.push(itemId);
+                        const itemObj = s4.items.find(i => i.id === itemId);
+                        const newCount = s4.foundIds.length;
+
+                        if (newCount >= s4.items.length) {
+                            SoundFX.stageClear();
+                            showToast(`מצאתם את ${itemObj.name}! כל 5 הסמלים הושלמו (5/5)!`, 'success');
+                        } else {
+                            SoundFX.foundSymbol();
+                            showToast(`מצאתם: ${itemObj ? itemObj.name : 'סמל'} (${newCount}/${s4.items.length})`, 'success');
+                        }
+
+                        renderStage4(container);
+                    });
+                });
+
+                const nextBtn = document.getElementById('s4-next-stage-btn');
+                if (nextBtn) {
+                    nextBtn.addEventListener('click', () => {
+                        SoundFX.stageClear();
+                        goToStage(5);
+                    });
+                }
+            }
+
+            /* ==========================================================================
+               10. שלב 5: כספת האוצר החשמונאית (קוד 4 ספרות)
+               ========================================================================== */
+            function renderStage5(container) {
+                const s5 = GameState.stage5;
+
+                container.innerHTML = `
+                    <div class="max-w-3xl w-full bg-slate-900/90 backdrop-blur-md border-2 border-amber-500/50 rounded-3xl p-5 sm:p-8 shadow-2xl fade-in">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-500/30">
+                                שלב 5 ואחרון • כספת האוצר החשמונאית
+                            </span>
+                            <span class="text-amber-300 text-sm font-bold">🔐 קוד 4 ספרות</span>
+                        </div>
+
+                        <h2 class="text-xl sm:text-2xl font-black text-white mb-2">
+                            פצחו את הקוד הסודי כדי לפתוח את כספת פך השמן:
+                        </h2>
+                        <p class="text-slate-300 text-sm mb-5">
+                            ענו על 4 השאלות הקצרות וסובבו כל גלגל לספרה המתאימה:
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                            ${s5.clues.map((clue, idx) => `
+                                <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3.5 flex items-center gap-3">
+                                    <span class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 font-black flex items-center justify-center shrink-0">
+                                        ${idx + 1}
+                                    </span>
+                                    <div class="text-sm sm:text-base font-bold text-slate-200">
+                                        ${clue.question}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div dir="ltr" class="bg-slate-950 border-2 border-amber-500/40 rounded-3xl p-5 mb-6 shadow-inner">
+                            <div class="grid grid-cols-4 gap-3 sm:gap-5 max-w-md mx-auto">
+                                ${s5.dialValues.map((val, idx) => `
+                                    <div class="flex flex-col items-center bg-slate-900 border border-slate-700 rounded-2xl p-2.5">
+                                        <span class="text-[11px] font-bold text-amber-400 mb-1">ספרה ${idx + 1}</span>
+                                        <button type="button" data-dial="${idx}" data-dir="1"
+                                            class="dial-btn w-full py-2 rounded-xl bg-slate-800 hover:bg-amber-500/20 text-amber-300 font-black text-lg transition active:scale-90 cursor-pointer">
+                                            ▲
+                                        </button>
+                                        <div class="my-2 w-full py-3 rounded-xl bg-slate-950 border border-amber-500/30 text-center font-mono text-3xl sm:text-4xl font-black text-white">
+                                            ${val}
+                                        </div>
+                                        <button type="button" data-dial="${idx}" data-dir="-1"
+                                            class="dial-btn w-full py-2 rounded-xl bg-slate-800 hover:bg-amber-500/20 text-amber-300 font-black text-lg transition active:scale-90 cursor-pointer">
+                                            ▼
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="flex justify-center">
+                            <button type="button" id="s5-unlock-btn"
+                                class="px-9 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-lg sm:text-xl shadow-xl shadow-amber-500/25 transition transform active:scale-95 cursor-pointer">
+                                🔓 פתח את הכספת והדלק את המנורה!
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                container.querySelectorAll('.dial-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        SoundFX.dial();
+                        const idx = Number(btn.getAttribute('data-dial'));
+                        const delta = Number(btn.getAttribute('data-dir'));
+                        s5.dialValues[idx] = (s5.dialValues[idx] + delta + 10) % 10;
+                        renderStage5(container);
+                    });
+                });
+
+                document.getElementById('s5-unlock-btn').addEventListener('click', () => {
+                    const isMatch = s5.dialValues.every((v, i) => v === s5.targetCode[i]);
+                    if (isMatch) {
+                        stopTimer();
+                        SoundFX.victory();
+                        showToast('הכספת נפתחה! מצאתם את פך השמן הטהור!', 'success');
+                        setTimeout(() => goToStage(6), 900);
+                    } else {
+                        SoundFX.error();
+                        showToast('הקוד שגוי! בדקו שוב את 4 השאלות ונסו לפתוח.', 'error');
+                    }
+                });
+            }
+
+            /* ==========================================================================
+               11. מסך ניצחון וחגיגת קונפטי (Stage 6)
+               ========================================================================== */
+            function launchConfetti() {
+                const colors = ['#fbbf24', '#f59e0b', '#38bdf8', '#34d399', '#f472b6', '#ffffff'];
+                for (let i = 0; i < 65; i++) {
+                    const piece = document.createElement('div');
+                    piece.className = 'confetti-piece rounded-sm';
+                    piece.style.left = `${Math.random() * 100}vw`;
+                    piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    piece.style.animationDuration = `${2.2 + Math.random() * 2.5}s`;
+                    piece.style.animationDelay = `${Math.random() * 0.6}s`;
+                    document.body.appendChild(piece);
+                    setTimeout(() => piece.remove(), 5200);
+                }
+            }
+
+            function renderVictoryScreen(container) {
+                launchConfetti();
+                const finalTime = formatTime(GameState.elapsedSeconds);
+
+                container.innerHTML = `
+                    <div class="max-w-2xl w-full bg-slate-900/95 backdrop-blur-md border-2 border-amber-400 rounded-3xl p-6 sm:p-10 shadow-2xl text-center fade-in glow-gold">
+                        <div class="text-6xl mb-4">🕎✨🏆</div>
+                        <div class="inline-block px-4 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-sm font-bold mb-2">
+                            המשימה הושלמה בהצלחה!
+                        </div>
+                        <h1 class="text-3xl sm:text-5xl font-black text-white mb-4">
+                            נס גדול היה פה!
+                        </h1>
+                        <p class="text-slate-200 text-base sm:text-lg leading-relaxed mb-6">
+                            כל הכבוד! פיצחתם את כל החידות, פתחתם את כספת ההיכל, ומצאתם את פך השמן הטהור החתום בחותמו של הכהן הגדול. מנורת הזהב דולקת ומאירה את ירושלים כולה!
+                        </p>
+
+                        <div class="grid grid-cols-2 gap-4 max-w-md mx-auto bg-slate-950/80 border border-amber-500/30 rounded-2xl p-4 mb-8">
+                            <div>
+                                <div class="text-xs text-slate-400 font-bold mb-1">זמן השלמה</div>
+                                <div class="text-2xl sm:text-3xl font-mono font-black text-amber-400">${finalTime}</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-400 font-bold mb-1">שלבים שהושלמו</div>
+                                <div class="text-2xl sm:text-3xl font-black text-emerald-400">5 / 5</div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="play-again-btn"
+                            class="px-9 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-lg sm:text-xl shadow-lg transition transform active:scale-95 cursor-pointer">
+                            🔄 שחקו שוב מהתחלה
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('play-again-btn').addEventListener('click', startNewGame);
+            }
+
+            /* ==========================================================================
+               12. אתחול מאזיני HUD והפעלת המשחק
+               ========================================================================== */
+            const hudMuteBtn = document.getElementById('hud-mute-btn');
+            if (hudMuteBtn) {
+                hudMuteBtn.addEventListener('click', toggleMuteAll);
+            }
+
+            const hintBtn = document.getElementById('hint-btn');
+            const hintModal = document.getElementById('hint-modal');
+            const hintModalText = document.getElementById('hint-modal-text');
+            const closeHintBtn = document.getElementById('close-hint-btn');
+
+            if (hintBtn && hintModal && hintModalText) {
+                hintBtn.addEventListener('click', () => {
+                    SoundFX.click();
+                    GameState.hintsUsed++;
+                    hintModalText.textContent = StageHints[GameState.currentStage] || "חשבו על סיפור חנוכה ונסו שוב!";
+                    hintModal.classList.remove('hidden');
+                });
+            }
+
+            if (closeHintBtn && hintModal) {
+                closeHintBtn.addEventListener('click', () => {
+                    SoundFX.click();
+                    hintModal.classList.add('hidden');
+                });
+            }
+
+            // הצגת מסך הפתיחה מיד עם טעינת העמוד
+            goToStage(0);
+        });
+    </script>
+</body>
+</html>
